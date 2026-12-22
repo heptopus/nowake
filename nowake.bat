@@ -66,14 +66,14 @@ exit /b
 :: -status: show uptime of background instance
 :: ============================================================
 :STATUS
-powershell -NoProfile -Command "$p = Get-CimInstance Win32_Process -Filter 'Name=''powershell.exe''' | Where-Object { $_.CommandLine -like '*%MARKER%*' } | Select-Object -First 1; if ($p) { $up = (Get-Date) - $p.CreationDate; Write-Host ('[v] nowake is running  |  uptime: ' + ('{0:D2}:{1:D2}:{2:D2}' -f [int]$up.TotalHours, $up.Minutes, $up.Seconds)) } else { Write-Host '[i] nowake is not running in background.' }; Write-Host ''; Write-Host 'Window closes in 5 seconds...'; Start-Sleep -Seconds 5"
+powershell -NoProfile -Command "$p = Get-CimInstance Win32_Process -Filter 'Name=''powershell.exe''' | Where-Object { $_.CommandLine -like '*%MARKER%*' -and $_.ProcessId -ne $PID } | Select-Object -First 1; if ($p) { $up = (Get-Date) - $p.CreationDate; Write-Host ('[v] nowake is running  |  uptime: ' + ('{0:D2}:{1:D2}:{2:D2}' -f [int]$up.TotalHours, $up.Minutes, $up.Seconds)) } else { Write-Host '[i] nowake is not running in background.' }; Write-Host ''; Write-Host 'Window closes in 5 seconds...'; Start-Sleep -Seconds 5"
 exit /b
 
 :: ============================================================
 :: -kill: stop all background instances
 :: ============================================================
 :KILL
-powershell -NoProfile -Command "$f = Get-CimInstance Win32_Process -Filter 'Name=''powershell.exe''' | Where-Object { $_.CommandLine -like '*%MARKER%*' }; if ($f) { @($f) | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Write-Host ('[v] Stopped processes: ' + @($f).Count) } else { Write-Host '[i] No active background instances found.' }"
+powershell -NoProfile -Command "$f = Get-CimInstance Win32_Process -Filter 'Name=''powershell.exe''' | Where-Object { $_.CommandLine -like '*%MARKER%*' -and $_.ProcessId -ne $PID }; if ($f) { @($f) | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Write-Host ('[v] Stopped processes: ' + @($f).Count) } else { Write-Host '[i] No active background instances found.' }"
 exit /b
 
 :: ============================================================
